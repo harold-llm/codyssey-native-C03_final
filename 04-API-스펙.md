@@ -73,7 +73,7 @@
 ```
 - `branch`: `A|B|C` (휴식일 SKIP은 메시지로 저장되지 않는다)
 - `prompt_version`: `bloomy-coach-v2-rules`(룰베이스) | `bloomy-coach-v2-llm`(LLM)
-- 메시지 말미에는 **`AI가 작성한 코칭 메시지입니다.`** 라벨이 항상 붙는다 (6.6).
+- 메시지 말미 라벨: LLM이 쓴 메시지는 **`AI가 작성한 코칭 메시지입니다.`**, 규칙 기반 폴백은 **`규칙 기반으로 작성한 코칭 메시지입니다.`** (`model=""`, `is_ai_generated=0`) (6.6).
 
 ---
 
@@ -516,7 +516,7 @@
    - LLM 사용 시 스키마 `{case, body, tomorrow_card, confidence_sentence?}` — **`case`는 규칙 판정 결과가 무조건 우선** (LLM이 case를 바꿀 수 없음).
    - LLM 없거나 스키마 실패 → **룰베이스** 결정적 메시지 (동등 동작, `prompt_version=bloomy-coach-v2-rules`).
    - `confidence_sentence`는 아래 confidence_ok가 True일 때만 수용, 아니면 **폐기**.
-   - 모든 메시지 말미에 AI 라벨: `AI가 작성한 코칭 메시지입니다.`
+   - 말미 라벨: LLM 메시지는 `AI가 작성한 코칭 메시지입니다.`, 룰베이스는 `규칙 기반으로 작성한 코칭 메시지입니다.`
 
 **confidence_ok** (확신 문구 데이터 조건 — 전부 충족):
 
@@ -634,7 +634,7 @@ python3 -m venv .venv && ./.venv/bin/pip install -r requirements.txt
 - [ ] 온보딩: 5문항은 `/api/diagnosis/questions`에서 동적 렌더 (hardcode 금지)
 - [ ] 승인 게이트: `plan.status=draft`면 승인 버튼, 승인 전 카드 미노출
 - [ ] 피드백 화면: `completion` 3단계 + 3개 1~5점 + 메모 + 휴식일 토글
-- [ ] 메시지: `AI가 작성한 코칭 메시지입니다.` 라벨 포함 표시 (6.6)
+- [ ] 메시지: `is_ai_generated`가 1이면 AI 배지, 0이면 '규칙 기반' 배지 표시 (6.6)
 - [ ] `confidence_sentence`는 빈 문자열일 수 있음 — 빈 값이면 렌더하지 말 것
 
 **A (AI)**

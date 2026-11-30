@@ -153,12 +153,19 @@ def conn() -> psycopg.Connection[dict[str, object]]:
     return _conn
 
 
+FIX_RULE_LABEL_SQL = (
+    "UPDATE coach_messages SET is_ai_generated=0, body=REPLACE(body, 'AI가 작성한 코칭 메시지입니다.', '규칙 기반으로 작성한 코칭 메시지입니다.') WHERE model='' AND is_ai_generated=1"
+)
+
+
 def init() -> None:
     c = conn()
     _ = c.execute(SCHEMA)
     # 마이그레이션: 개인정보 동의 기록 컬럼 (기존 DB에도 추가)
     _ = c.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS consent_version TEXT")
     _ = c.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS consented_at TIMESTAMPTZ")
+    # 마이그레이션: 규칙 기반(모델 없음) 메시지에 잘못 붙은 AI 라벨 바로잡기
+    _ = c.execute(FIX_RULE_LABEL_SQL)  # pyright: ignore[reportArgumentType]
 
 
 def _pg(sql: str, args: tuple[object, ...]) -> tuple[str, tuple[object, ...]]:

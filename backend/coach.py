@@ -38,6 +38,8 @@ RULES_VERSION = "bloomy-coach-v2-rules"
 INTENT_VERSION = "bloomy-intent-v2"
 LLM_VERSION = "bloomy-coach-v2-llm"
 AI_LABEL = "AI가 작성한 코칭 메시지입니다."
+# LLM을 쓰지 못해 규칙 템플릿으로 쓴 메시지에는 AI 라벨 대신 이 라벨을 붙인다 (NFR-07)
+RULE_LABEL = "규칙 기반으로 작성한 코칭 메시지입니다."
 ACCUMULATION = ("100% 쉽게 느껴지지 않아도, 하루하루 쌓이면 어느 순간 "
                 "말문이 트이듯 한 단계 올라가요.")
 
@@ -520,7 +522,7 @@ def build_message_v2(
         else:
             lines.append("오늘 기록을 바탕으로 내일 카드를 점검할게요.")
     if case != "SKIP":
-        lines.append(AI_LABEL)
+        lines.append(RULE_LABEL)
     return "\n".join(lines)
 
 
@@ -654,7 +656,7 @@ def build_message(
                                         adjust, conf),
             "prompt_version": RULES_VERSION,
             "model": "",
-            "is_ai_generated": True,
+            "is_ai_generated": False,
         }
     return result
 

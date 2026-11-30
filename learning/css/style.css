@@ -262,6 +262,10 @@ a { color: var(--accent); text-decoration: none; }
   border-radius: 999px;
   padding: 4px 10px;
 }
+.ai-badge.rule-badge {
+  color: var(--text-secondary);
+  background: var(--surface-2);
+}
 .badge-case {
   font-size: 0.72rem;
   font-weight: 700;

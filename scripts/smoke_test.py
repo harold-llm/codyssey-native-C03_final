@@ -42,6 +42,7 @@ import store
 pass_count = 0
 fail_count = 0
 AI_LABEL = "AI가 작성한 코칭 메시지입니다."
+RULE_LABEL = "규칙 기반으로 작성한 코칭 메시지입니다."
 DIAG_KEYS = ("alphabet", "phonics", "readers", "response", "focus")
 
 
@@ -417,8 +418,8 @@ def section_child2(
     adjust = cast("dict[str, object]", d.get("adjust", {}))
     check("d0 no adjust", adjust.get("type") == "none", str(d.get("adjust")))
     check(
-        "d0 AI label",
-        AI_LABEL in str(d.get("message") or ""),
+        "d0 규칙 기반 라벨 (LLM 없음 → AI 라벨 아님, NFR-07)",
+        RULE_LABEL in str(d.get("message") or "") and AI_LABEL not in str(d.get("message") or ""),
         str(d.get("message", ""))[:120],
     )
     check(
@@ -599,9 +600,10 @@ def section_reports(
         str([x["branch"] for x in msgs]),
     )
     check(
-        "message AI label + rules version",
-        AI_LABEL in str(msgs[0]["body"])
-        and msgs[0]["prompt_version"] == "bloomy-coach-v2-rules",
+        "message 규칙 기반 라벨 + rules version + is_ai_generated=0",
+        RULE_LABEL in str(msgs[0]["body"]) and AI_LABEL not in str(msgs[0]["body"])
+        and msgs[0]["prompt_version"] == "bloomy-coach-v2-rules"
+        and not msgs[0]["is_ai_generated"],
         str(msgs[0])[:160],
     )
 

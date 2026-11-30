@@ -145,6 +145,11 @@ def conn() -> sqlite3.Connection:
     return c
 
 
+FIX_RULE_LABEL_SQL = (
+    "UPDATE coach_messages SET is_ai_generated=0, body=REPLACE(body, 'AI가 작성한 코칭 메시지입니다.', '규칙 기반으로 작성한 코칭 메시지입니다.') WHERE model='' AND is_ai_generated=1"
+)
+
+
 def init() -> None:
     c = conn()
     try:
@@ -154,6 +159,8 @@ def init() -> None:
         for col in ("consent_version", "consented_at"):
             if col not in cols:
                 _ = c.execute(f"ALTER TABLE users ADD COLUMN {col} TEXT")
+        # 마이그레이션: 규칙 기반(모델 없음) 메시지에 잘못 붙은 AI 라벨 바로잡기
+        _ = c.execute(FIX_RULE_LABEL_SQL)
         c.commit()
     finally:
         c.close()

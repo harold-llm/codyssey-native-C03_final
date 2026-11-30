@@ -1151,7 +1151,9 @@ function coachMessageHtml(record, message) {
   <div class="coach-message">
     <div class="coach-head">
       <span class="badge-case case-${esc(message.branch || 'A')}">${caseLabel(message.branch)}</span>
-      <span class="ai-badge">AI가 작성한 코칭 메시지입니다</span>
+      ${Number(message.is_ai_generated)
+        ? '<span class="ai-badge">AI가 작성한 코칭 메시지입니다</span>'
+        : '<span class="ai-badge rule-badge">규칙 기반 코칭 메시지입니다</span>'}
     </div>
     ${esc(message.body)}
   </div>`;
